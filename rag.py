@@ -8,8 +8,7 @@ from openpyxl import Workbook
 # Initialize Groq
 # -----------------------------
 client = Groq(
-    api_key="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"
-    #os.getenv("GROQ_API_KEY")  # Set your API key as an environment variable""
+
 )
 
 # -----------------------------
