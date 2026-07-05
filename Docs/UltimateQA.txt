@@ -1,0 +1,49 @@
+URL:
+Ultimate QA Automation Practice
+
+User Story
+
+As a QA Engineer,
+I want to automate the validation of the Ultimate QA Automation home page,
+So that I can verify the page loads correctly and all key UI elements are displayed and functioning as expected.
+
+Scope:
+
+
+Launch the application.
+
+Verify the home page loads successfully.
+
+Validate page title.
+
+Validate URL.
+
+Verify the site logo is displayed.
+
+Verify the main navigation menu is visible.
+
+Verify key sections of the home page are displayed.
+
+Verify primary buttons/links are clickable.
+
+Verify the page loads without UI errors.
+
+
+Acceptance Criteria
+
+
+Home page opens successfully.
+
+Correct page title is displayed.
+
+URL matches the expected URL.
+
+Logo is visible.
+
+Navigation menu is displayed.
+
+Main banners/content sections are visible.
+
+Primary CTA buttons are enabled and clickable.
+
+No broken UI elements are observed during page load
