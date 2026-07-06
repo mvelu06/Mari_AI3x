@@ -1,0 +1,9 @@
+Practice Test Automation (PTA)
+
+Login Feature
+
+Acceptance Criteria
+
+1. User should be able to login with valid credentials.
+2. Invalid credentials should display an error.
+3. User should be redirected to the Dashboard after successful login.
