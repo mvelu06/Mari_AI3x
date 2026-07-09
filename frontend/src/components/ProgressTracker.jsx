@@ -9,15 +9,15 @@ import {
 } from "lucide-react";
 
 const steps = [
-  { name: "PDF", icon: FileText, completed: true },
-  { name: "Chunk", icon: Scissors, completed: true },
-  { name: "Embed", icon: Brain, completed: true },
-  { name: "Store", icon: Database, completed: true },
-  { name: "Retrieve", icon: Search, completed: true },
-  { name: "Answer", icon: MessageSquare, completed: true },
+  { name: "PDF", icon: FileText },
+  { name: "Chunk", icon: Scissors },
+  { name: "Embed", icon: Brain },
+  { name: "Store", icon: Database },
+  { name: "Retrieve", icon: Search },
+  { name: "Answer", icon: MessageSquare },
 ];
 
-export default function ProgressTracker() {
+export default function ProgressTracker({ currentStep }) {
   return (
     <div className="bg-slate-900 rounded-2xl p-6 mb-8">
       <h2 className="font-semibold mb-6 text-center text-xl">
@@ -28,29 +28,53 @@ export default function ProgressTracker() {
         {steps.map((step, index) => {
           const Icon = step.icon;
 
+          const completed = index < currentStep;
+          const active = index === currentStep;
+
           return (
-            <div key={step.name} className="flex items-center">
+            <div key={step.name} className="flex items-center flex-1">
               <div className="flex flex-col items-center relative">
-                {/* Tick Mark */}
-                {step.completed && (
+
+                {/* Tick */}
+                {completed && (
                   <CheckCircle
-                    size={18}
+                    size={20}
                     className="absolute -top-2 -right-2 text-emerald-400 bg-slate-900 rounded-full"
                   />
                 )}
 
-                {/* Main Icon */}
-                <div className="w-14 h-14 rounded-full bg-emerald-500 flex items-center justify-center">
+                {/* Circle */}
+                <div
+                  className={`
+                    w-14 h-14 rounded-full flex items-center justify-center transition-all duration-500
+                    ${
+                      completed
+                        ? "bg-emerald-500"
+                        : active
+                        ? "bg-blue-500 animate-pulse"
+                        : "bg-slate-700"
+                    }
+                  `}
+                >
                   <Icon size={24} className="text-white" />
                 </div>
 
-                <span className="mt-3 text-sm">
+                <span className="mt-3 text-sm text-white">
                   {step.name}
                 </span>
               </div>
 
               {index < steps.length - 1 && (
-                <div className="w-20 h-1 bg-emerald-500 mx-4 rounded-full" />
+                <div
+                  className={`
+                    flex-1 h-1 mx-4 rounded-full transition-all duration-500
+                    ${
+                      completed
+                        ? "bg-emerald-500"
+                        : "bg-slate-700"
+                    }
+                  `}
+                />
               )}
             </div>
           );

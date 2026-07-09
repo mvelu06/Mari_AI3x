@@ -29,8 +29,22 @@ else:
 # -----------------------------
 # Connect to ChromaDB
 # -----------------------------
-chroma_client = chromadb.PersistentClient(path="./chroma_db")
+
+
+chroma_client = chromadb.PersistentClient(
+    path=r"C:\RAG\RAG_TC_Generator\chroma_db"
+)
+
+
+
 collection = chroma_client.get_collection("Docs")
+print("Document Count:", collection.count())
+
+print("Current Directory:", os.getcwd())
+print("Chroma Path:", os.path.abspath("./chroma_db"))
+print("Collections:", [c.name for c in chroma_client.list_collections()])
+print("Document Count:", collection.count())
+print("IDs:", collection.get()["ids"])
 
 
 def generate_test_cases(question):
@@ -39,82 +53,168 @@ def generate_test_cases(question):
     Returns everything required for the React dashboard.
     """
 
+        # -----------------------------
+    # Detect application from metadata
+    # -----------------------------
+    question_lower = question.lower()
+
+    # Read all applications stored in ChromaDB
+    all_docs = collection.get(include=["metadatas"])
+
+    applications = set()
+
+    for metadata in all_docs["metadatas"]:
+        if metadata and "application" in metadata:
+            applications.add(metadata["application"])
+
+    print("Available Applications:", applications)
+
+    # Detect application mentioned in the question
+    where_filter = None
+
+    for app in applications:
+        if app in question_lower:
+            where_filter = {"application": app}
+            break
+
     # -----------------------------
     # Retrieve relevant chunks
     # -----------------------------
-    results = collection.query(
+    if where_filter:
+
+        print("Searching only:", where_filter)
+
+        print("Question:", question)
+        print("Where Filter:", where_filter)
+
+        results = collection.query(
         query_texts=[question],
-        n_results=3
-    )
+        where=where_filter,
+        n_results=1
+        )
+        
+        
+
+        print("GET Results:", results)     
+        
+        print("Retrieved IDs:", results["ids"])
+        print("Retrieved Metadata:", results["metadatas"])
+
+        print("Retrieved IDs:", results["ids"])
+        print("Retrieved Metadata:", results["metadatas"])
+        print("Retrieved Documents:", results["documents"])        
+
+    else:
+
+        print("Searching all applications")
+
+        results = collection.query(
+        query_texts=[question],
+        n_results=collection.count()
+        )
+
+    print("\n====================")
+    print("Question:", question)
+    print("Document Count:", collection.count())
+    print("Retrieved IDs:", results["ids"][0])
+    print("====================\n")
 
     documents = results["documents"][0]
 
     if not documents:
-         return {
-        "success": False,
-        "error": "No relevant documents found in ChromaDB."
-    }
+        return {
+            "success": False,
+            "error": "No relevant documents found in ChromaDB."
+        }
 
     ids = results.get("ids", [[]])[0]
     distances = results.get("distances", [[]])[0]
 
     context = "\n\n".join(documents)
-    
+
+    print("\n========== Retrieved Context ==========")
+    print(context)
+    print("=======================================\n")
 
     # -----------------------------
     # LLM Prompt
     # -----------------------------
     prompt = f"""
-You are an Expert QA Automation Engineer.
+You are an Expert QA Automation Engineer and Business Analyst.
 
 Use ONLY the retrieved context below.
 
-Context:
+=========================
+Retrieved Context
+=========================
 {context}
 
-User Question:
+=========================
+User Question
+=========================
 {question}
 
 Instructions:
 
-- Generate test cases ONLY for the application or module explicitly mentioned in the user's question.
-- Ignore any information related to other applications or modules, even if it appears in the retrieved context.
-- Do NOT invent requirements.
-- If the requested application is not found in the retrieved context, return:
-  {{
-    "summary": "No relevant information found.",
-    "test_cases": []
-  }}
+1. Determine what the user is asking.
 
-Generate at least 15 comprehensive functional test cases covering:
-- Positive scenarios
-- Negative scenarios
-- Boundary conditions
-- Validation checks
-- Error handling
+2. Based on the request:
 
-Return ONLY raw JSON.
-Do NOT wrap the JSON inside markdown fences.
-Do NOT include ```json or ``` in the response.
+- If the user asks for test cases:
+  - Generate at least 20 comprehensive functional test cases.
+  - Cover positive, negative, boundary, validation and error scenarios.
+  - Use ONLY the retrieved context.
+  - Do NOT invent requirements.
+
+If the user asks for acceptance criteria:
+- Extract every acceptance criterion from the retrieved context.
+- Preserve the wording as closely as possible.
+- Return them as a numbered list.
+- Do not generate test cases.
+- Do not summarize unless explicitly requested.
+
+- If the user asks for a summary:
+  - Return a concise summary.
+
+- If the user asks a general question:
+  - Answer using ONLY the retrieved context.
+
+3. If the user explicitly mentions an application (e.g., PTA, Apart, SwagLabs, UltimateQA),
+   answer ONLY from that application's context.
+
+4. If the user does NOT mention any application,
+   use ALL retrieved documents and include information from every retrieved application.return:
+
+{{
+    "task":"not_found",
+    "summary":"No relevant information found.",
+    "answer":"",
+    "acceptance_criteria":[],
+    "test_cases":[]
+}}
+
+Return ONLY valid JSON.
 
 JSON Format:
 
 {{
-  "summary": "Short summary",
-
-  "test_cases": [
-    {{
-      "Test Case ID": "TC001",
-      "Module": "",
-      "Title": "",
-      "Precondition": "",
-      "Test Data": "",
-      "Steps": "Step1\\nStep2",
-      "Expected Result": "",
-      "Priority": "High",
-      "Type": "Positive"
-    }}
-  ]
+    "task":"answer|summary|acceptance_criteria|test_cases|not_found",
+    "summary":"",
+    "answer":"",
+    "acceptance_criteria":[],
+    "test_cases":[
+        {{
+            "Test Case ID":"TC001",
+            "Module":"",
+            "Title":"",
+            "Precondition":"",
+            "Test Data":"",
+            "Steps":"Step1\\nStep2",
+            "Expected Result":"",
+            "Priority":"High",
+            "Type":"Positive"
+        }}
+    ]
 }}
 """
 
@@ -245,3 +345,4 @@ JSON Format:
 
         "excel_file": output_file
     }
+

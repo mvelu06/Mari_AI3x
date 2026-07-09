@@ -1,0 +1,21 @@
+Description:
+
+As a <system>,
+when and if the <supplier rate (supplier cost to AW) changes between the time the property selected and when the availability re-check or Supplier booking API is called> I want to <hide such changes to the agent, if and only if within the buffer limit as defined by the AW, and proceed with booking > so that <there is no difference in booking amount for the agent>
+I should automatically <adjust the difference> on behalf of ApartWorld (AW),
+so that the agent’s payable amount remains unchanged and the booking continues smoothly.
+
+URL: ApartWorld | ApartWorld – Effortless Onboarding & Limitless Bookings
+
+Acceptance Criteria
+
+1.	This story is triggered when the Availabilty Re-check / Order Booking API call returns a price different from the rate that was originally displayed in property listing/ details page, and which was the selected by the agent for booking
+2.	Pre-requsite: System has the setting of price change Buffer (in %age) upto which the price variation is absorbed
+3.	System should check the final price coming from the supplier before confirming the booking.
+a.	It must compare it with the price that was shown to the agent.
+4.	When the price difference is less than or equal to the buffer, system proceeds with confirming the booking. APS-729: SP14:Call Supplier Order Booking API to complete bookingReady to QA 
+a.	For e.g. Assume 1% is the buffer setting and the rate displayed in property listing/ details is INR 10000
+i.	This INR 10000 = supplier rate+markup+tax
+b.	When Order Booking API is called, it returns a new rate such that the total amount goes to INR 10100 or INR 9900. So there is a price difference of 100 in the total amount
+c.	Since 100 is 1% of of initial price INR 10000, the price change (delta) is less than or equal to the buffer
+d.	In such a case the booking will be confirmed for the agent at INR 10000, even though AW confirms the booking with supplier at INR 10100 or INR 9900
