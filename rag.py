@@ -8,7 +8,12 @@ from openpyxl import Workbook
 # -----------------------------
 # Trigger the load BEFORE initializing the Groq client
 # -----------------------------
-load_dotenv()
+dotenv_path = r"C:\RAG\RAG_TC_Generator\.env"
+
+load_dotenv(dotenv_path=dotenv_path, override=True)
+
+print("Loaded .env from:", dotenv_path)
+print("API Key:", os.getenv("GROQ_API_KEY")[:10] + "...")
 
 # -----------------------------
 # Initialize Groq
@@ -21,7 +26,10 @@ client = Groq(
 # Quick sanity check
 # -----------------------------
 if os.getenv("GROQ_API_KEY"):
-    print("API Key loaded successfully!")
+    api_key = os.getenv("GROQ_API_KEY")
+
+    print("API Key:", api_key[:10] + "..." if api_key else "Not Found")
+    print("Length:", len(api_key) if api_key else 0)
 else:
     print("Failed to load API Key. Check your .env file location.")
 
@@ -217,6 +225,8 @@ JSON Format:
     ]
 }}
 """
+    print("Calling Groq...")
+    print("API Key:", os.getenv("GROQ_API_KEY")[:10] + "...")
 
     response = client.chat.completions.create(
         model="llama-3.3-70b-versatile",
@@ -252,13 +262,12 @@ JSON Format:
         summary = result.get("summary", "")
         test_cases = result.get("test_cases", [])
 
-    except Exception:
+    except Exception as e:
 
-        return {
-            "success": False,
-            "error": content
-        }
+        print("LLM Response")
+        print(content)
 
+    
     # -----------------------------
     # Generate Excel
     # -----------------------------

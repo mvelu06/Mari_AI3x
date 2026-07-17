@@ -32,25 +32,25 @@ for file_path in docs_folder.glob("*.txt"):
         print(f"Reading: {file_path.name}")
         print(f"Length: {len(text)}")
 
-        # collection.add(
-        #     ids=[file_path.stem],  # Uses filename without extension as ID
-        #     documents=[text],
-        #     metadatas=[{"source": str(file_path)}]
-        # )
+        collection.add(
+            ids=[file_path.stem],  # Uses filename without extension as ID
+            documents=[text],
+            metadatas=[{"source": str(file_path)}]
+        )
 
         # print(file_path.name)
         # print("Length:", len(text))
         # print(text[:200])
         # print("=" * 80)
 
-        collection.add(
-            ids=[file_path.stem],
-            documents=[text],
-            metadatas=[{
-            "source": str(file_path),
-            "application": file_path.stem.lower()
-        }]
-        )
+        # collection.add(
+        #     ids=[file_path.stem],
+        #     documents=[text],
+        #     metadatas=[{
+        #     "source": str(file_path),
+        #     "application": file_path.stem.lower()
+        # }]
+        # )
 
         print(f"✅ {file_path.name} added successfully!\n")        
 
