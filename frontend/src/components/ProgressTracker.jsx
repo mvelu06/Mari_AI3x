@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 
 const steps = [
-  { name: "PDF", icon: FileText },
+  { name: "Txt", icon: FileText },
   { name: "Chunk", icon: Scissors },
   { name: "Embed", icon: Brain },
   { name: "Store", icon: Database },

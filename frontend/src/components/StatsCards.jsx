@@ -16,7 +16,7 @@ export default function StatsCards() {
     },
     {
       title: "1",
-      value: "PDF Loaded",
+      value: "Txt Loaded",
       icon: <FileText size={28} />,
       color: "text-orange-400",
     },
